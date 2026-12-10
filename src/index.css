@@ -1,0 +1,148 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  :root {
+    --bg-canvas: #242424;
+    --bg-surface: #323030;
+    --bg-cta: #111111;
+    --ink-primary: #f7f7f5;
+    --ink-secondary: #d6d7d3;
+    --ink-muted: #a7a9a4;
+    --accent-pink: #e46c83;
+    --accent-sticker-pink: #f7a8b8;
+    --accent-peach: #fcd592;
+    --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+      system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo",
+      "Noto Sans KR", "Malgun Gothic", sans-serif;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background-color: #191919;
+    color: #f7f7f5;
+    overflow-x: hidden;
+  }
+}
+
+/* Exact Sticky-Love cover handwriting font (상상토끼 근면성실 / SSFaithfulness) */
+.font-calli-kr {
+  font-family: "SSFaithfulnessOTF", "Gaegu", cursive;
+}
+
+.font-hand-kr {
+  font-family: "SSFaithfulnessOTF", "Gaegu", cursive;
+}
+
+.font-hand-en {
+  font-family: "Caveat", cursive;
+}
+
+.font-script-en {
+  font-family: "Alex Brush", cursive;
+}
+
+.font-oval-serif {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.font-rsvp-num {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+/*
+ * Crisp ~4.6px solid pink (#F7A8B8) die-cut sticker border around transparent hero cutout
+ * Uses 4 symmetric (+/-) pairs at 0°, 90°, 45°, 135° with 0px blur so the Minkowski sum
+ * forms a true centered octagon (4.45px~4.8px radius around 360°) with zero blurriness.
+ */
+.hero-cutout-sticker {
+  filter:
+    drop-shadow(1.85px 0 0 #f7a8b8)
+    drop-shadow(-1.85px 0 0 #f7a8b8)
+    drop-shadow(0 1.85px 0 #f7a8b8)
+    drop-shadow(0 -1.85px 0 #f7a8b8)
+    drop-shadow(1.3px 1.3px 0 #f7a8b8)
+    drop-shadow(-1.3px -1.3px 0 #f7a8b8)
+    drop-shadow(1.3px -1.3px 0 #f7a8b8)
+    drop-shadow(-1.3px 1.3px 0 #f7a8b8)
+    drop-shadow(0 14px 26px rgba(0, 0, 0, 0.45));
+}
+
+/* Container query wrapper for Heart Calendar */
+.heart-calendar-cq {
+  container-type: inline-size;
+}
+
+/* Minimal unobtrusive single-line attribution on Leaflet map */
+.wedding-leaflet-map .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.72) !important;
+  color: #666 !important;
+  font-size: 9px !important;
+  line-height: 1.2 !important;
+  padding: 1px 5px !important;
+  margin: 0 !important;
+  border-top-left-radius: 4px;
+  white-space: nowrap;
+  backdrop-filter: blur(2px);
+}
+
+.wedding-leaflet-map .leaflet-control-attribution a {
+  color: #555 !important;
+  text-decoration: none !important;
+}
+
+/* Entrance fade-up animation matching Sticky-Love */
+.sticky-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sticky-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Hide scrollbars on horizontal thumbnail strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes eqPulse {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.animate-eq-1 {
+  animation: eqPulse 1s ease-in-out infinite;
+}
+.animate-eq-2 {
+  animation: eqPulse 0.8s ease-in-out 0.2s infinite;
+}
+.animate-eq-3 {
+  animation: eqPulse 1.2s ease-in-out 0.35s infinite;
+}
