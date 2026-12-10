@@ -12,9 +12,8 @@ async function main() {
 
   await fs.mkdir(qrDir, { recursive: true });
   await fs.copyFile(indexHtmlPath, path.join(qrDir, "index.html"));
-  await fs.copyFile(indexHtmlPath, path.join(DIST_DIR, "404.html"));
 
-  console.log("✅ Static routes generated: dist/qr/index.html & dist/404.html");
+  console.log("✅ Static route generated: dist/qr/index.html");
 }
 
 main().catch((err) => {
