@@ -144,20 +144,32 @@ export const TornPinkDateTape: React.FC<{ dateText: string }> = ({
 );
 
 /**
- * Jagged warm-beige masking tape label ("Groom" / "Bride")
+ * Jagged warm-beige masking tape label ("Groom" / "Bride" / "Ring Bearer")
  */
 export const BeigeMaskingTape: React.FC<{
   label: string;
   className?: string;
-}> = ({ label, className = "" }) => (
-  <div className={`relative inline-block w-[94px] select-none ${className}`}>
-    <svg viewBox="0 0 96 28" fill="none" className="h-auto w-full drop-shadow-sm">
+  wide?: boolean;
+}> = ({ label, className = "", wide = false }) => (
+  <div
+    className={`relative inline-block select-none ${wide ? "w-[114px]" : "w-[94px]"} ${className}`}
+  >
+    <svg
+      viewBox="0 0 96 28"
+      preserveAspectRatio="none"
+      fill="none"
+      className="h-[27px] w-full drop-shadow-sm"
+    >
       <path
         d="M3 3L93 2L91 7L94 12L90 17L93 22L91 26L4 27L6 22L2 17L5 12L2 7L3 3Z"
         fill="#E5DFD3"
       />
     </svg>
-    <span className="font-hand-en pointer-events-none absolute inset-0 flex items-center justify-center text-[17px] font-semibold tracking-[0.04em] text-[#454340]">
+    <span
+      className={`font-hand-en pointer-events-none absolute inset-0 flex items-center justify-center whitespace-nowrap font-semibold text-[#454340] ${
+        wide ? "text-[16px] tracking-[0.02em]" : "text-[17px] tracking-[0.04em]"
+      }`}
+    >
       {label}
     </span>
   </div>

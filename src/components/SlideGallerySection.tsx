@@ -8,8 +8,16 @@ interface SlideGallerySectionProps {
 }
 
 export const SlideGallerySection: React.FC<SlideGallerySectionProps> = ({
-  images,
+  images: rawImages,
 }) => {
+  const images = React.useMemo(
+    () =>
+      rawImages.filter(
+        (src) =>
+          !/(hero-cutout|og-image|kkakka-tuxedo|family-rings)/i.test(src)
+      ),
+    [rawImages]
+  );
   const { ref, visible } = useReveal<HTMLElement>();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);

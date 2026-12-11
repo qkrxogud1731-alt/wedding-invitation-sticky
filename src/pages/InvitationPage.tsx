@@ -5,6 +5,7 @@ import { CoverSection } from "../components/CoverSection";
 import { InviteSection } from "../components/InviteSection";
 import { CoupleCollageSection } from "../components/CoupleCollageSection";
 import { PolaroidSection } from "../components/PolaroidSection";
+import { OurFamilySection } from "../components/OurFamilySection";
 import { HeartCalendarSection } from "../components/HeartCalendarSection";
 import { SlideGallerySection } from "../components/SlideGallerySection";
 import { StickyLocationSection } from "../components/StickyLocationSection";
@@ -56,6 +57,9 @@ export const InvitationPage: React.FC = () => {
 
         {/* 4. Vintage Polaroid Mini-Album ("We're getting married!") */}
         <PolaroidSection data={WEDDING_DATA} />
+
+        {/* 4.5. OUR FAMILY — 세 식구, 평생의 약속 */}
+        <OurFamilySection data={WEDDING_DATA} />
 
         {/* 5. Giant Dusty-Pink Heart Calendar & D-Day */}
         {features.calendar && <HeartCalendarSection data={WEDDING_DATA} />}

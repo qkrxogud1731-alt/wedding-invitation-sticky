@@ -125,7 +125,9 @@ export const WEDDING_DATA = {
     ogThumbnail: "/images/og-image.jpg",   // 카톡 공유용 (800x400 또는 800x800 JPG)
     intro: "/images/010-2.webp",           // 인사말 섹션
     ending: "/images/014-2.webp",          // 하단 엔딩
-    // 갤러리 36장 전체 (파일명 자연 정렬순: 001 -> 015)
+    ringBearer: "/images/kkakka-tuxedo.jpg", // 화동 까까
+    familyRings: "/images/family-rings.jpg", // 세 식구 평생의 약속
+    // 갤러리 36장 전체 (파일명 자연 정렬순: 001 -> 015, 특수 이미지 제외)
     gallery: [
       "/images/001-1.webp",
       "/images/001-2.webp",
@@ -163,7 +165,12 @@ export const WEDDING_DATA = {
       "/images/014-2.webp",
       "/images/015-1.webp",
       "/images/015-2.webp",
-    ].sort((a, b) => a.localeCompare(b, "en", { numeric: true })),
+    ]
+      .filter(
+        (src) =>
+          !/(hero-cutout|og-image|kkakka-tuxedo|family-rings)/i.test(src)
+      )
+      .sort((a, b) => a.localeCompare(b, "en", { numeric: true })),
   },
 };
 

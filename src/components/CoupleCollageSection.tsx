@@ -20,6 +20,8 @@ interface HeartPaperFrameProps {
   stickerPath: string;
   tapeLabel: string;
   tapeClass: string;
+  wideTape?: boolean;
+  innerBgClass?: string;
   alt: string;
 }
 
@@ -30,6 +32,9 @@ const GROOM_STICKER_PATH =
 const BRIDE_STICKER_PATH =
   "M10 12 L42 6 L74 10 L108 4 L140 10 L170 6 L192 13 L196 42 L191 74 L197 108 L190 140 L195 170 L187 192 L156 196 L122 191 L88 197 L56 192 L26 196 L8 187 L5 154 L10 120 L4 86 L10 52 L5 26 Z";
 
+const KKAKKA_STICKER_PATH =
+  "M11 11 L39 5 L71 10 L103 5 L136 10 L167 5 L191 12 L196 39 L191 70 L196 103 L190 136 L195 167 L188 191 L157 196 L124 191 L91 196 L58 191 L28 195 L9 188 L4 156 L9 123 L5 89 L10 56 L5 29 Z";
+
 const HeartPaperFrame: React.FC<HeartPaperFrameProps> = ({
   id,
   imageSrc,
@@ -39,13 +44,15 @@ const HeartPaperFrame: React.FC<HeartPaperFrameProps> = ({
   stickerPath,
   tapeLabel,
   tapeClass,
+  wideTape = false,
+  innerBgClass = "",
   alt,
 }) => {
   return (
     <div className="relative mx-auto w-full max-w-[168px] pt-3.5">
       {/* Top Tilted Beige Masking Tape */}
       <div className="absolute top-0 left-1/2 z-20 -translate-x-1/2">
-        <BeigeMaskingTape label={tapeLabel} className={tapeClass} />
+        <BeigeMaskingTape label={tapeLabel} className={tapeClass} wide={wideTape} />
       </div>
 
       {/* Hand-Cut Irregular Pink Paper Sticker + Heart Window Cutout */}
@@ -91,7 +98,7 @@ const HeartPaperFrame: React.FC<HeartPaperFrameProps> = ({
 
         {/* Heart-Clipped Portrait Photo with Precise object-position & scale */}
         <div
-          className="absolute inset-0 overflow-hidden"
+          className={`absolute inset-0 overflow-hidden ${innerBgClass}`}
           style={{
             clipPath: `url(#heart-img-clip-${id})`,
             WebkitClipPath: `url(#heart-img-clip-${id})`,
@@ -194,6 +201,35 @@ export const CoupleCollageSection: React.FC<CoupleCollageSectionProps> = ({
             따뜻하고 포근한 가정을 만들게요.
           </p>
         </div>
+      </div>
+
+      {/* Centered Ring Bearer Kkakka Card (between Groom/Bride and "We're getting married!" Polaroid) */}
+      <div className="mx-auto mt-10 max-w-[368px]">
+        <HeartPaperFrame
+          id="kkakka"
+          imageSrc={data.images.ringBearer}
+          objectPosition="50% 20%"
+          transformOrigin="50% 26%"
+          scale={1.08}
+          stickerPath={KKAKKA_STICKER_PATH}
+          tapeLabel="Ring Bearer"
+          tapeClass="-rotate-[3deg]"
+          wideTape
+          innerBgClass="bg-white"
+          alt="화동 까까"
+        />
+        <p className="mt-4 text-[14px] text-[#F7F7F5]">
+          <strong className="font-semibold">화동</strong> 까까
+        </p>
+        <p className="font-hand-kr mt-2 flex items-center justify-center gap-1 whitespace-nowrap text-[clamp(13.5px,3.8vw,16.5px)] leading-[1.5] tracking-[0.005em] text-[#FCD592]">
+          <span aria-hidden="true" className="text-[10px] text-[#FCD592]/75">
+            ✦
+          </span>
+          <span>🐾 귀여둥이 까까의 화동도 준비되어있습니다~!! 💛</span>
+          <span aria-hidden="true" className="text-[10px] text-[#FCD592]/75">
+            ✦
+          </span>
+        </p>
       </div>
     </section>
   );
