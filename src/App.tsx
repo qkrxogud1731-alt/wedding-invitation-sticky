@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { InvitationPage } from "./pages/InvitationPage";
 import { QrStudioPage } from "./pages/QrStudioPage";
+import { AdminPage } from "./pages/AdminPage";
 
 function normalizePathname(pathname: string): string {
   const cleaned = pathname.replace(/\/+$/, "");
@@ -24,6 +25,10 @@ export const App: React.FC = () => {
 
   if (route === "/qr") {
     return <QrStudioPage />;
+  }
+
+  if (route === "/admin") {
+    return <AdminPage />;
   }
 
   return <InvitationPage />;

@@ -8,12 +8,15 @@ const DIST_DIR = path.resolve(__dirname, "..", "dist");
 
 async function main() {
   const indexHtmlPath = path.join(DIST_DIR, "index.html");
-  const qrDir = path.join(DIST_DIR, "qr");
+  const routes = ["qr", "admin"];
 
-  await fs.mkdir(qrDir, { recursive: true });
-  await fs.copyFile(indexHtmlPath, path.join(qrDir, "index.html"));
+  for (const route of routes) {
+    const dir = path.join(DIST_DIR, route);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.copyFile(indexHtmlPath, path.join(dir, "index.html"));
+  }
 
-  console.log("✅ Static route generated: dist/qr/index.html");
+  console.log("✅ Static routes generated: dist/qr/index.html & dist/admin/index.html");
 }
 
 main().catch((err) => {

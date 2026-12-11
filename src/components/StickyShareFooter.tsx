@@ -44,9 +44,29 @@ export const StickyShareFooter: React.FC<StickyShareFooterProps> = ({
       : data.site.url;
 
   const copyUrl = async () => {
+    const shareUrl = getShareUrl();
     try {
-      await navigator.clipboard.writeText(getShareUrl());
-      onNotify("청첩장 주소가 복사되었습니다.");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        onNotify("청첩장 주소가 복사되었습니다.");
+        return;
+      }
+    } catch {
+      // fallback below for legacy in-app browsers
+    }
+
+    try {
+      const textarea = document.createElement("textarea");
+      textarea.value = shareUrl;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand("copy");
+      textarea.remove();
+      onNotify(
+        ok ? "청첩장 주소가 복사되었습니다." : "주소 복사에 실패했습니다."
+      );
     } catch {
       onNotify("주소 복사에 실패했습니다.");
     }

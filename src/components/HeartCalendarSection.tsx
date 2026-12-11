@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { CalendarPlus } from "lucide-react";
 import type { WeddingData } from "../data/wedding";
 import { useReveal } from "../hooks/useReveal";
 
@@ -236,6 +237,62 @@ export const HeartCalendarSection: React.FC<HeartCalendarSectionProps> = ({
           <strong className="font-semibold text-[#E46C83]">지났습니다</strong>
         )}
       </p>
+
+      {/* Save to Phone Calendar (.ics) Button */}
+      <div className="mt-5">
+        <button
+          type="button"
+          onClick={() => {
+            const start = new Date(data.date);
+            const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+            const toIcsUtc = (d: Date) =>
+              d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+
+            const summary = `${data.groom.name} ♥ ${data.bride.name} 결혼식`;
+            const location = `${data.venue.name} ${data.venue.hall} (${data.venue.address})`;
+            const description = `${data.dateKorean} · ${data.venue.name} ${data.venue.hall}\\n${data.site.url}`;
+
+            const icsContent = [
+              "BEGIN:VCALENDAR",
+              "VERSION:2.0",
+              "PRODID:-//TaehyeongDasom//WeddingInvitation//KO",
+              "CALSCALE:GREGORIAN",
+              "METHOD:PUBLISH",
+              "BEGIN:VEVENT",
+              `UID:wedding-20270619@taehyeong-dasom`,
+              `DTSTAMP:${toIcsUtc(new Date())}`,
+              `DTSTART:${toIcsUtc(start)}`,
+              `DTEND:${toIcsUtc(end)}`,
+              `SUMMARY:${summary}`,
+              `LOCATION:${location}`,
+              `DESCRIPTION:${description}`,
+              "BEGIN:VALARM",
+              "TRIGGER:-P1D",
+              "ACTION:DISPLAY",
+              `DESCRIPTION:${summary} 하루 전입니다.`,
+              "END:VALARM",
+              "END:VEVENT",
+              "END:VCALENDAR",
+            ].join("\r\n");
+
+            const blob = new Blob([icsContent], {
+              type: "text/calendar;charset=utf-8",
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "taehyeong-dasom-wedding.ics";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+          }}
+          className="inline-flex items-center gap-2 rounded-full border border-[#F7A8B8]/35 bg-[#323030] px-5 py-2.5 text-[13px] font-medium text-[#F7F7F5] transition hover:border-[#F7A8B8] hover:bg-[#3A3737] cursor-pointer"
+        >
+          <CalendarPlus className="h-3.5 w-3.5 text-[#F7A8B8]" />
+          <span>캘린더에 일정 저장하기</span>
+        </button>
+      </div>
     </section>
   );
 };

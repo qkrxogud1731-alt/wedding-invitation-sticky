@@ -13,8 +13,29 @@ interface StoredGuestbookRecord extends GuestbookEntry {
   passwordHash: string;
 }
 
+interface ApiBoardRow {
+  id: string;
+  name: string;
+  message: string;
+  created_at: string;
+}
+
+interface ApiRsvpRow {
+  id: string;
+  side: "groom" | "bride";
+  name: string;
+  phone: string;
+  attendance: number;
+  meal: "yes" | "no" | "undecided";
+  guest_count: number;
+  memo: string;
+  created_at: string;
+}
+
 function isBrowser(): boolean {
-  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+  return (
+    typeof window !== "undefined" && typeof window.localStorage !== "undefined"
+  );
 }
 
 function generateId(): string {
@@ -24,10 +45,6 @@ function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-/**
- * 단순 비교용 해시 (정적 로컬 스토리지에 평문 비밀번호 노출 최소화)
- * 추후 Cloudflare D1 / Workers API 연동 시 서버 측 검증으로 대체됩니다.
- */
 function simpleHash(value: string): string {
   let hash = 5381;
   for (let i = 0; i < value.length; i += 1) {
@@ -36,19 +53,11 @@ function simpleHash(value: string): string {
   return (hash >>> 0).toString(16);
 }
 
-const INITIAL_GUESTBOOK_SEED: StoredGuestbookRecord[] = [];
-
 function readLocalGuestbook(): StoredGuestbookRecord[] {
   if (!isBrowser()) return [];
   try {
     const raw = window.localStorage.getItem(GUESTBOOK_STORAGE_KEY);
-    if (!raw) {
-      window.localStorage.setItem(
-        GUESTBOOK_STORAGE_KEY,
-        JSON.stringify(INITIAL_GUESTBOOK_SEED)
-      );
-      return INITIAL_GUESTBOOK_SEED;
-    }
+    if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as StoredGuestbookRecord[]) : [];
   } catch {
@@ -61,13 +70,12 @@ function writeLocalGuestbook(records: StoredGuestbookRecord[]): void {
   try {
     window.localStorage.setItem(GUESTBOOK_STORAGE_KEY, JSON.stringify(records));
   } catch {
-    // 스토리지 용량 초과 또는 시크릿 모드 예외 무시
+    // Ignore storage quota or private mode exceptions
   }
 }
 
 /**
- * 1) 정적 호스팅(Cloudflare Pages 기본 정적 배포) 안전 로컬 어댑터
- * 빌드 타임(Node/SSR) 의존성이 전혀 없으며 브라우저에서 즉시 동작합니다.
+ * 1) 로컬 개발(Vite 단독 실행) 시 폴백용 LocalStorage 어댑터
  */
 export class LocalCommunityStorageAdapter implements CommunityStorageAdapter {
   async submitRsvp(input: RsvpInput): Promise<RsvpRecord> {
@@ -127,24 +135,21 @@ export class LocalCommunityStorageAdapter implements CommunityStorageAdapter {
     const records = readLocalGuestbook();
     const target = records.find((item) => item.id === id);
     if (!target) return false;
-
     if (target.passwordHash !== simpleHash(password.trim())) {
       return false;
     }
-
     writeLocalGuestbook(records.filter((item) => item.id !== id));
     return true;
   }
 }
 
 /**
- * 2) 외부 API / Cloudflare Workers / Pages Functions 연동 어댑터
- * 환경변수 VITE_API_BASE_URL 설정 시 자동으로 이 어댑터가 활성화됩니다.
+ * 2) Cloudflare Workers + D1 중앙 DB 연동 어댑터 (/api/boards, /api/rsvp)
  */
 export class RemoteApiCommunityStorageAdapter implements CommunityStorageAdapter {
   private readonly baseUrl: string;
 
-  constructor(baseUrl: string) {
+  constructor(baseUrl = "/api") {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
   }
 
@@ -152,42 +157,85 @@ export class RemoteApiCommunityStorageAdapter implements CommunityStorageAdapter
     const res = await fetch(`${this.baseUrl}/rsvp`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
+      body: JSON.stringify({
+        side: input.side,
+        name: input.guestName,
+        phone: input.phone ?? "",
+        attendance: input.attending ? 1 : 0,
+        meal: input.meal,
+        guest_count: Math.max(1, (input.companionCount ?? 0) + 1),
+        memo: input.message ?? "",
+      }),
     });
+
     if (!res.ok) {
-      throw new Error(`RSVP 전송 실패 (${res.status})`);
+      const errData = (await res.json().catch(() => null)) as {
+        error?: string;
+      } | null;
+      throw new Error(errData?.error || `RSVP 전송 실패 (${res.status})`);
     }
-    return (await res.json()) as RsvpRecord;
+
+    const row = (await res.json()) as ApiRsvpRow;
+    return {
+      id: row.id,
+      side: row.side,
+      attending: row.attendance === 1,
+      guestName: row.name,
+      phone: row.phone,
+      companionCount: Math.max(0, (row.guest_count || 1) - 1),
+      meal: row.meal,
+      message: row.memo,
+      createdAt: row.created_at,
+    };
   }
 
   async listGuestbook(): Promise<GuestbookEntry[]> {
-    const res = await fetch(`${this.baseUrl}/guestbook`, {
+    const res = await fetch(`${this.baseUrl}/boards`, {
       method: "GET",
       headers: { Accept: "application/json" },
     });
     if (!res.ok) {
       throw new Error(`방명록 조회 실패 (${res.status})`);
     }
-    return (await res.json()) as GuestbookEntry[];
+    const rows = (await res.json()) as ApiBoardRow[];
+    return rows.map((row) => ({
+      id: row.id,
+      author: row.name,
+      message: row.message,
+      createdAt: row.created_at,
+    }));
   }
 
   async addGuestbook(input: GuestbookInput): Promise<GuestbookEntry> {
-    const res = await fetch(`${this.baseUrl}/guestbook`, {
+    const res = await fetch(`${this.baseUrl}/boards`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
+      body: JSON.stringify({
+        name: input.author.trim(),
+        password: input.password.trim(),
+        message: input.message.trim(),
+      }),
     });
     if (!res.ok) {
-      throw new Error(`방명록 작성 실패 (${res.status})`);
+      const errData = (await res.json().catch(() => null)) as {
+        error?: string;
+      } | null;
+      throw new Error(errData?.error || `방명록 작성 실패 (${res.status})`);
     }
-    return (await res.json()) as GuestbookEntry;
+    const row = (await res.json()) as ApiBoardRow;
+    return {
+      id: row.id,
+      author: row.name,
+      message: row.message,
+      createdAt: row.created_at,
+    };
   }
 
   async removeGuestbook(id: string, password: string): Promise<boolean> {
-    const res = await fetch(`${this.baseUrl}/guestbook/${encodeURIComponent(id)}`, {
+    const res = await fetch(`${this.baseUrl}/boards/${encodeURIComponent(id)}`, {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ password: password.trim() }),
     });
     if (res.status === 401 || res.status === 403) {
       return false;
@@ -200,11 +248,22 @@ export class RemoteApiCommunityStorageAdapter implements CommunityStorageAdapter
 }
 
 function createStorageAdapter(): CommunityStorageAdapter {
-  const apiBaseUrl = import.meta.env.VITE_API_BASE_URL as string | undefined;
-  if (apiBaseUrl && apiBaseUrl.trim().length > 0) {
-    return new RemoteApiCommunityStorageAdapter(apiBaseUrl.trim());
+  const configured = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
+  if (configured) {
+    return new RemoteApiCommunityStorageAdapter(configured);
   }
-  return new LocalCommunityStorageAdapter();
+
+  // 로컬 Vite 단독 개발 서버(localhost:5174)에서는 LocalStorage, 배포/Worker 환경에서는 /api D1 연동
+  if (
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1") &&
+    window.location.port === "5174"
+  ) {
+    return new LocalCommunityStorageAdapter();
+  }
+
+  return new RemoteApiCommunityStorageAdapter("/api");
 }
 
 export const communityStorage: CommunityStorageAdapter = createStorageAdapter();
