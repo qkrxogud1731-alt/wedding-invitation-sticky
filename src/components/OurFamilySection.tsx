@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { X } from "lucide-react";
 import type { WeddingData } from "../data/wedding";
 import { useReveal } from "../hooks/useReveal";
+import { OvalBadge } from "./Decorations";
 
 interface OurFamilySectionProps {
   data: WeddingData;
@@ -14,14 +15,12 @@ export const OurFamilySection: React.FC<OurFamilySectionProps> = ({ data }) => {
   return (
     <section
       ref={ref}
-      className={`sticky-reveal ${visible ? "is-visible" : ""} relative border-y border-white/[0.06] bg-[#1C1B1B] px-5 py-16 text-center`}
+      className={`sticky-reveal ${visible ? "is-visible" : ""} relative bg-[#242424] px-5 py-14 text-center`}
     >
-      {/* Top Subtitle & Main Heading */}
-      <p className="text-[11px] font-medium tracking-[0.28em] text-[#E6C584] uppercase">
-        OUR FAMILY
-      </p>
-      <h2 className="mt-2.5 text-[21px] font-semibold tracking-[-0.015em] text-[#F7F7F5]">
-        세 식구, 평생의 약속 🐾
+      {/* Unified Oval Section Badge & Main Heading */}
+      <OvalBadge label="OUR FAMILY" />
+      <h2 className="mt-5 text-[21px] font-semibold text-[#F7F7F5]">
+        세 식구, 평생의 약속
       </h2>
 
       {/* Centered Slightly-Tilted Cream Polaroid with Masking Tape & Gold Sparkles */}
@@ -82,7 +81,7 @@ export const OurFamilySection: React.FC<OurFamilySectionProps> = ({ data }) => {
 
           {/* Cursive Polaroid Caption in Bottom Margin */}
           <span className="font-hand-en pointer-events-none absolute right-0 bottom-2.5 left-0 block px-2 text-center text-[15px] leading-none font-semibold tracking-[0.01em] whitespace-nowrap text-[#4B4640]">
-            2027. 06. 19 | Tae-hyung <span className="text-[#D9667C]">♥</span>{" "}
+            2027. 06. 19 | Taehyeong <span className="text-[#D9667C]">♥</span>{" "}
             Da-som <span className="text-[#D9667C]">♥</span> Kkakka
           </span>
         </button>
@@ -110,7 +109,7 @@ export const OurFamilySection: React.FC<OurFamilySectionProps> = ({ data }) => {
           <p>따뜻한 축복으로 함께해 주세요.</p>
         </div>
 
-        <p className="mt-7 text-[14px] font-medium tracking-[0.08em] text-[#E6C584]">
+        <p className="font-hand-kr mt-7 text-[19px] font-normal tracking-[0.04em] text-[#F3D9A4]">
           태형 · 다솜 · 까까 올림
         </p>
       </div>

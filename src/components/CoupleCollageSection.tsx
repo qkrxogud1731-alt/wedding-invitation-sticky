@@ -16,6 +16,8 @@ interface HeartPaperFrameProps {
   transformOrigin: string;
   /** Zoom scale so each person's face fills the heart centered */
   scale: number;
+  /** Optional vertical shift percentage inside the heart frame */
+  translateY?: number;
   /** Hand-cut irregular pink sticker SVG path (200x200 viewBox) */
   stickerPath: string;
   tapeLabel: string;
@@ -41,6 +43,7 @@ const HeartPaperFrame: React.FC<HeartPaperFrameProps> = ({
   objectPosition,
   transformOrigin,
   scale,
+  translateY = 0,
   stickerPath,
   tapeLabel,
   tapeClass,
@@ -112,7 +115,10 @@ const HeartPaperFrame: React.FC<HeartPaperFrameProps> = ({
             style={{
               objectPosition,
               transformOrigin,
-              transform: `scale(${scale})`,
+              transform:
+                translateY !== 0
+                  ? `translateY(${translateY}%) scale(${scale})`
+                  : `scale(${scale})`,
             }}
           />
         </div>
@@ -208,9 +214,10 @@ export const CoupleCollageSection: React.FC<CoupleCollageSectionProps> = ({
         <HeartPaperFrame
           id="kkakka"
           imageSrc={data.images.ringBearer}
-          objectPosition="50% 20%"
-          transformOrigin="50% 26%"
-          scale={1.08}
+          objectPosition="50% 0%"
+          transformOrigin="50% 0%"
+          scale={0.8}
+          translateY={22}
           stickerPath={KKAKKA_STICKER_PATH}
           tapeLabel="Ring Bearer"
           tapeClass="-rotate-[3deg]"
@@ -221,14 +228,10 @@ export const CoupleCollageSection: React.FC<CoupleCollageSectionProps> = ({
         <p className="mt-4 text-[14px] text-[#F7F7F5]">
           <strong className="font-semibold">화동</strong> 까까
         </p>
-        <p className="font-hand-kr mt-2 flex items-center justify-center gap-1 whitespace-nowrap text-[clamp(13.5px,3.8vw,16.5px)] leading-[1.5] tracking-[0.005em] text-[#FCD592]">
-          <span aria-hidden="true" className="text-[10px] text-[#FCD592]/75">
-            ✦
-          </span>
-          <span>🐾 귀여둥이 까까의 화동도 준비되어있습니다~!! 💛</span>
-          <span aria-hidden="true" className="text-[10px] text-[#FCD592]/75">
-            ✦
-          </span>
+        <p className="mt-2 text-[12px] leading-[1.6] tracking-[-0.02em] break-keep text-[#D6D7D3]">
+          귀여둥이 까까의 화동도
+          <br />
+          준비되어 있습니다!
         </p>
       </div>
     </section>
