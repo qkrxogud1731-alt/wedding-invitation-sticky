@@ -6,25 +6,125 @@ interface BgmPlayerProps {
   title?: string;
 }
 
+const UNLOCK_EVENTS: Array<keyof WindowEventMap> = [
+  "touchstart",
+  "pointerdown",
+  "click",
+  "scroll",
+];
+
 export const BgmPlayer: React.FC<BgmPlayerProps> = ({ src, title }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const userMutedRef = useRef(false);
+  const unlockedRef = useRef(false);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.volume = 0.45;
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.volume = 0.45;
+    audio.loop = true;
+
+    let listenersAttached = false;
+
+    const detachUnlockListeners = () => {
+      if (!listenersAttached) return;
+      listenersAttached = false;
+      for (const evt of UNLOCK_EVENTS) {
+        window.removeEventListener(evt, handleFirstInteraction, true);
+      }
+    };
+
+    const tryAutoPlay = async () => {
+      if (userMutedRef.current || unlockedRef.current) {
+        detachUnlockListeners();
+        return;
+      }
+      try {
+        await audio.play();
+        unlockedRef.current = true;
+        setPlaying(true);
+        detachUnlockListeners();
+      } catch {
+        setPlaying(false);
+      }
+    };
+
+    function handleFirstInteraction(event: Event) {
+      if (userMutedRef.current || unlockedRef.current) {
+        detachUnlockListeners();
+        return;
+      }
+      // Let the BGM toggle button handle its own click without double-triggering
+      if (
+        event.target instanceof Node &&
+        buttonRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+      void tryAutoPlay();
     }
-  }, []);
+
+    const attachUnlockListeners = () => {
+      if (listenersAttached || userMutedRef.current || unlockedRef.current) {
+        return;
+      }
+      listenersAttached = true;
+      for (const evt of UNLOCK_EVENTS) {
+        window.addEventListener(evt, handleFirstInteraction, {
+          passive: true,
+          capture: true,
+        });
+      }
+    };
+
+    // 1) Attempt immediate autoplay on mount; if blocked, wait for first gesture
+    audio
+      .play()
+      .then(() => {
+        unlockedRef.current = true;
+        setPlaying(true);
+      })
+      .catch(() => {
+        setPlaying(false);
+        attachUnlockListeners();
+      });
+
+    // 2) Pause cleanly when browser tab is hidden or phone screen locks
+    const handleVisibilityChange = () => {
+      if (document.hidden && !audio.paused) {
+        audio.pause();
+        setPlaying(false);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      detachUnlockListeners();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      audio.pause();
+    };
+  }, [src]);
 
   const toggle = async () => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (playing) {
+
+    if (!audio.paused) {
+      // Explicit user mute: prevent scroll/touch listeners from auto-restarting
+      userMutedRef.current = true;
+      unlockedRef.current = true;
       audio.pause();
       setPlaying(false);
     } else {
+      userMutedRef.current = false;
+      audio.volume = 0.45;
       try {
         await audio.play();
+        unlockedRef.current = true;
         setPlaying(true);
       } catch {
         setPlaying(false);
@@ -38,14 +138,18 @@ export const BgmPlayer: React.FC<BgmPlayerProps> = ({ src, title }) => {
         ref={audioRef}
         src={src}
         loop
-        preload="none"
+        preload="auto"
+        playsInline
         onPause={() => setPlaying(false)}
         onPlay={() => setPlaying(true)}
+        onEnded={() => setPlaying(false)}
       />
       <button
+        ref={buttonRef}
         type="button"
         onClick={toggle}
         aria-label={playing ? "배경음악 끄기" : "배경음악 켜기"}
+        aria-pressed={playing}
         title={title ? `BGM: ${title}` : "배경음악"}
         className="flex h-8 items-center gap-1.5 rounded-full border border-white/18 bg-[#323030]/85 px-3 text-[11px] text-[#F7F7F5] backdrop-blur-sm transition hover:bg-[#3e3c3c] cursor-pointer"
       >

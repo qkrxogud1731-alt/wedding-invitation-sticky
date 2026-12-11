@@ -50,7 +50,7 @@ export const WEDDING_DATA = {
   site: {
     url: "https://taehyeong-dasom.pages.dev", // 종이 청첩장 QR(/qr) 및 공유 기본 URL
     kakaoJsKey: "", // 카카오 JavaScript 키 입력 시 카카오톡 전용 템플릿 공유 활성화 (미입력 시 시스템 공유/링크 복사)
-    bgmSrc: "/audio/bgm.wav", // public/audio/ 폴더 내 음원 경로 (원하시는 mp3 파일로 교체 가능)
+    bgmSrc: "/audio/bgm.mp3", // public/audio/ 폴더 내 음원 경로 (원하시는 mp3 파일로 교체 가능)
     bgmTitle: "June Serenade",
   },
 
