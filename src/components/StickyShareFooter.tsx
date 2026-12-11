@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Link2 } from "lucide-react";
 import type { WeddingData } from "../data/wedding";
 
@@ -19,14 +19,30 @@ declare global {
   }
 }
 
+const KAKAO_SDK_URL = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js";
+const KAKAO_OG_IMAGE_URL =
+  "https://wedding-invitation-sticky.qkrxogud1731.workers.dev/images/og-image.jpg?v=2";
+
 function loadKakaoSdk(): Promise<void> {
   return new Promise((resolve, reject) => {
     if (window.Kakao) {
       resolve();
       return;
     }
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[src="${KAKAO_SDK_URL}"]`
+    );
+    if (existing) {
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener(
+        "error",
+        () => reject(new Error("Kakao SDK load failed")),
+        { once: true }
+      );
+      return;
+    }
     const script = document.createElement("script");
-    script.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js";
+    script.src = KAKAO_SDK_URL;
     script.async = true;
     script.onload = () => resolve();
     script.onerror = () => reject(new Error("Kakao SDK load failed"));
@@ -38,8 +54,25 @@ export const StickyShareFooter: React.FC<StickyShareFooterProps> = ({
   data,
   onNotify,
 }) => {
+  // Preload & initialize Kakao SDK on mount so iOS Safari/in-app click stays synchronous
+  useEffect(() => {
+    const jsKey = data.site.kakaoJsKey.trim();
+    if (!jsKey) return;
+    loadKakaoSdk()
+      .then(() => {
+        if (window.Kakao && !window.Kakao.isInitialized()) {
+          window.Kakao.init(jsKey);
+        }
+      })
+      .catch(() => {
+        // Fallback handled on share click
+      });
+  }, [data.site.kakaoJsKey]);
+
   const getShareUrl = () =>
-    typeof window !== "undefined"
+    typeof window !== "undefined" &&
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1"
       ? window.location.origin + window.location.pathname
       : data.site.url;
 
@@ -74,23 +107,26 @@ export const StickyShareFooter: React.FC<StickyShareFooterProps> = ({
 
   const shareKakao = async () => {
     const url = getShareUrl();
-    const title = `${data.groom.name} ♥ ${data.bride.name} 결혼합니다`;
-    const description = `${data.dateKorean} · ${data.venue.name} ${data.venue.hall}`;
+    const title = "박태형 ♥ 김다솜 결혼합니다";
+    const description =
+      "2027년 6월 19일 토요일 오후 2시 · 순천 아모르웨딩컨벤션 1층 엘르홀";
+    const jsKey = data.site.kakaoJsKey.trim();
 
-    if (data.site.kakaoJsKey.trim()) {
+    if (jsKey) {
       try {
-        await loadKakaoSdk();
+        if (!window.Kakao) {
+          await loadKakaoSdk();
+        }
         if (window.Kakao) {
           if (!window.Kakao.isInitialized()) {
-            window.Kakao.init(data.site.kakaoJsKey.trim());
+            window.Kakao.init(jsKey);
           }
-          const ogImageUrl = new URL(data.images.ogThumbnail, url).toString();
           window.Kakao.Share.sendDefault({
             objectType: "feed",
             content: {
               title,
               description,
-              imageUrl: ogImageUrl,
+              imageUrl: KAKAO_OG_IMAGE_URL,
               link: { mobileWebUrl: url, webUrl: url },
             },
             buttons: [
@@ -103,7 +139,7 @@ export const StickyShareFooter: React.FC<StickyShareFooterProps> = ({
           return;
         }
       } catch {
-        // Fallback below
+        // SDK 로드 실패 시에만 기존 시스템 공유 / 주소 복사로 폴백
       }
     }
 

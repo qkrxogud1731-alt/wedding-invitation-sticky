@@ -243,13 +243,13 @@ export const HeartCalendarSection: React.FC<HeartCalendarSectionProps> = ({
         <button
           type="button"
           onClick={() => {
-            const start = new Date(data.date);
-            const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
             const toIcsUtc = (d: Date) =>
               d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
 
-            const summary = `${data.groom.name} ♥ ${data.bride.name} 결혼식`;
-            const location = `${data.venue.name} ${data.venue.hall} (${data.venue.address})`;
+            // 2027-06-19 14:00 ~ 16:00 KST (UTC+9) -> 2027-06-19 05:00 ~ 07:00 UTC
+            const summary = "박태형 ♥ 김다솜 결혼식";
+            const location =
+              "순천 아모르웨딩컨벤션 1층 엘르홀 (전남 순천시 서면 압곡길 94)";
             const description = `${data.dateKorean} · ${data.venue.name} ${data.venue.hall}\\n${data.site.url}`;
 
             const icsContent = [
@@ -259,10 +259,10 @@ export const HeartCalendarSection: React.FC<HeartCalendarSectionProps> = ({
               "CALSCALE:GREGORIAN",
               "METHOD:PUBLISH",
               "BEGIN:VEVENT",
-              `UID:wedding-20270619@taehyeong-dasom`,
+              "UID:wedding-20270619@taehyeong-dasom",
               `DTSTAMP:${toIcsUtc(new Date())}`,
-              `DTSTART:${toIcsUtc(start)}`,
-              `DTEND:${toIcsUtc(end)}`,
+              "DTSTART:20270619T050000Z",
+              "DTEND:20270619T070000Z",
               `SUMMARY:${summary}`,
               `LOCATION:${location}`,
               `DESCRIPTION:${description}`,

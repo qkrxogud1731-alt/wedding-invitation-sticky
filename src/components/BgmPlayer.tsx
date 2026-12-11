@@ -18,6 +18,7 @@ export const BgmPlayer: React.FC<BgmPlayerProps> = ({ src, title }) => {
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const userMutedRef = useRef(false);
   const unlockedRef = useRef(false);
+  const wasPlayingBeforeHideRef = useRef(false);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
@@ -57,7 +58,6 @@ export const BgmPlayer: React.FC<BgmPlayerProps> = ({ src, title }) => {
         detachUnlockListeners();
         return;
       }
-      // Let the BGM toggle button handle its own click without double-triggering
       if (
         event.target instanceof Node &&
         buttonRef.current?.contains(event.target)
@@ -92,19 +92,45 @@ export const BgmPlayer: React.FC<BgmPlayerProps> = ({ src, title }) => {
         attachUnlockListeners();
       });
 
-    // 2) Pause cleanly when browser tab is hidden or phone screen locks
+    // 2) Pause when screen locks / app switches, and restore previous playing state upon return
     const handleVisibilityChange = () => {
-      if (document.hidden && !audio.paused) {
+      if (document.hidden) {
+        wasPlayingBeforeHideRef.current = !audio.paused && !userMutedRef.current;
+        if (!audio.paused) {
+          audio.pause();
+          setPlaying(false);
+        }
+      } else if (wasPlayingBeforeHideRef.current && !userMutedRef.current) {
+        wasPlayingBeforeHideRef.current = false;
+        audio
+          .play()
+          .then(() => {
+            setPlaying(true);
+          })
+          .catch(() => {
+            // If iOS requires a fresh gesture after backgrounding, arm unlock listeners
+            unlockedRef.current = false;
+            setPlaying(false);
+            attachUnlockListeners();
+          });
+      }
+    };
+
+    const handlePageHide = () => {
+      wasPlayingBeforeHideRef.current = !audio.paused && !userMutedRef.current;
+      if (!audio.paused) {
         audio.pause();
         setPlaying(false);
       }
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("pagehide", handlePageHide);
 
     return () => {
       detachUnlockListeners();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("pagehide", handlePageHide);
       audio.pause();
     };
   }, [src]);
@@ -114,8 +140,8 @@ export const BgmPlayer: React.FC<BgmPlayerProps> = ({ src, title }) => {
     if (!audio) return;
 
     if (!audio.paused) {
-      // Explicit user mute: prevent scroll/touch listeners from auto-restarting
       userMutedRef.current = true;
+      wasPlayingBeforeHideRef.current = false;
       unlockedRef.current = true;
       audio.pause();
       setPlaying(false);
