@@ -246,7 +246,7 @@ export const HeartCalendarSection: React.FC<HeartCalendarSectionProps> = ({
             const toIcsUtc = (d: Date) =>
               d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
 
-            // 2027-06-19 14:00 ~ 16:00 KST (UTC+9) -> 2027-06-19 05:00 ~ 07:00 UTC
+            // 2027-06-19 14:00 ~ 16:00 KST (Asia/Seoul VTIMEZONE to avoid GMT subtitle on iOS)
             const summary = "박태형 ♥ 김다솜 결혼식";
             const location =
               "순천 아모르웨딩컨벤션 1층 엘르홀 (전남 순천시 서면 압곡길 94)";
@@ -258,11 +258,20 @@ export const HeartCalendarSection: React.FC<HeartCalendarSectionProps> = ({
               "PRODID:-//TaehyeongDasom//WeddingInvitation//KO",
               "CALSCALE:GREGORIAN",
               "METHOD:PUBLISH",
+              "BEGIN:VTIMEZONE",
+              "TZID:Asia/Seoul",
+              "BEGIN:STANDARD",
+              "DTSTART:19700101T000000",
+              "TZOFFSETFROM:+0900",
+              "TZOFFSETTO:+0900",
+              "TZNAME:KST",
+              "END:STANDARD",
+              "END:VTIMEZONE",
               "BEGIN:VEVENT",
               "UID:wedding-20270619@taehyeong-dasom",
               `DTSTAMP:${toIcsUtc(new Date())}`,
-              "DTSTART:20270619T050000Z",
-              "DTEND:20270619T070000Z",
+              "DTSTART;TZID=Asia/Seoul:20270619T140000",
+              "DTEND;TZID=Asia/Seoul:20270619T160000",
               `SUMMARY:${summary}`,
               `LOCATION:${location}`,
               `DESCRIPTION:${description}`,
