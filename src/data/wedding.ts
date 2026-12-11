@@ -118,7 +118,7 @@ export const WEDDING_DATA = {
     ogThumbnail: "/images/og-image.jpg",   // 카톡 공유용 (800x400 또는 800x800 JPG)
     intro: "/images/010-2.webp",           // 인사말 섹션
     ending: "/images/014-2.webp",          // 하단 엔딩
-    // 갤러리 (분위기 흐름순: 화이트 -> 스카이블루 -> 세이지그린 -> 야외 -> 우드 -> 이브닝/다크)
+    // 갤러리 36장 전체 (파일명 자연 정렬순: 001 -> 015)
     gallery: [
       "/images/001-1.webp",
       "/images/001-2.webp",
@@ -130,6 +130,12 @@ export const WEDDING_DATA = {
       "/images/004-1-2.webp",
       "/images/004-2.webp",
       "/images/005-1.webp",
+      "/images/005-2-1.webp",
+      "/images/005-2-2.webp",
+      "/images/006-1.webp",
+      "/images/006-2.webp",
+      "/images/007-1.webp",
+      "/images/007-2.webp",
       "/images/008-1-1.webp",
       "/images/008-1-2.webp",
       "/images/008-2.webp",
@@ -140,11 +146,17 @@ export const WEDDING_DATA = {
       "/images/010-1-2.webp",
       "/images/010-2.webp",
       "/images/011-1.webp",
+      "/images/011-2.webp",
+      "/images/012-1-1.webp",
+      "/images/012-1-2.webp",
+      "/images/012-2.webp",
+      "/images/013-1.webp",
+      "/images/013-2.webp",
       "/images/014-1.webp",
       "/images/014-2.webp",
       "/images/015-1.webp",
       "/images/015-2.webp",
-    ],
+    ].sort((a, b) => a.localeCompare(b, "en", { numeric: true })),
   },
 };
 

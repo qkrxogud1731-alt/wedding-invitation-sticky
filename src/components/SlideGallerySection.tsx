@@ -134,6 +134,7 @@ export const SlideGallerySection: React.FC<SlideGallerySectionProps> = ({
                 src={src}
                 alt=""
                 loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover object-[50%_20%]"
               />
             </button>
