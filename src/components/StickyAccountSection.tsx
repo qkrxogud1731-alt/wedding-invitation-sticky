@@ -9,14 +9,10 @@ interface StickyAccountSectionProps {
   onNotify: (msg: string) => void;
 }
 
-function resolveAccounts(
-  accounts: AccountInfo[],
-  fallbacks: AccountInfo[]
-): AccountInfo[] {
-  const valid = accounts.filter(
+function filterValidAccounts(accounts: AccountInfo[]): AccountInfo[] {
+  return accounts.filter(
     (acc) => acc.bank.trim() !== "" && acc.number.trim() !== ""
   );
-  return valid.length > 0 ? valid : fallbacks;
 }
 
 async function copyTextSafe(text: string): Promise<boolean> {
@@ -55,56 +51,20 @@ export const StickyAccountSection: React.FC<StickyAccountSectionProps> = ({
   });
 
   const groomAccounts = useMemo(
-    () =>
-      resolveAccounts(data.groom.accounts, [
-        {
-          role: "아버님",
-          bank: "은행명 (추후 입력)",
-          number: "000-0000-0000-00",
-          holder: data.groom.father.name,
-        },
-        {
-          role: "어머님",
-          bank: "은행명 (추후 입력)",
-          number: "000-0000-0000-00",
-          holder: data.groom.mother.name,
-        },
-        {
-          role: "신랑",
-          bank: "은행명 (추후 입력)",
-          number: "000-0000-0000-00",
-          holder: data.groom.name,
-        },
-      ]),
-    [data.groom]
+    () => filterValidAccounts(data.groom.accounts),
+    [data.groom.accounts]
   );
 
   const brideAccounts = useMemo(
-    () =>
-      resolveAccounts(data.bride.accounts, [
-        {
-          role: "아버님",
-          bank: "은행명 (추후 입력)",
-          number: "000-0000-0000-00",
-          holder: data.bride.father.name,
-        },
-        {
-          role: "어머님",
-          bank: "은행명 (추후 입력)",
-          number: "000-0000-0000-00",
-          holder: data.bride.mother.name,
-        },
-        {
-          role: "신부",
-          bank: "은행명 (추후 입력)",
-          number: "000-0000-0000-00",
-          holder: data.bride.name,
-        },
-      ]),
-    [data.bride]
+    () => filterValidAccounts(data.bride.accounts),
+    [data.bride.accounts]
   );
 
-  if (!data.features.accountAndContact) {
+  // 계좌 데이터가 비어 있는 동안에는 섹션 전체를 숨김 (추후 wedding.ts에 입력 시 자동 노출)
+  if (
+    !data.features.accountAndContact ||
+    (groomAccounts.length === 0 && brideAccounts.length === 0)
+  ) {
     return null;
   }
 
@@ -130,7 +90,7 @@ export const StickyAccountSection: React.FC<StickyAccountSectionProps> = ({
       badge: "BRIDE",
       items: brideAccounts,
     },
-  ];
+  ].filter((g) => g.items.length > 0);
 
   return (
     <section

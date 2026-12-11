@@ -64,7 +64,7 @@ export const InviteSection: React.FC<InviteSectionProps> = ({ data }) => {
         {data.greeting.title}
       </h2>
 
-      <div className="mt-7 space-y-2 text-[15px] leading-[1.9] font-normal text-[#EAEAE6]">
+      <div className="mt-7 space-y-2 text-[15px] leading-[1.9] font-normal break-keep text-[#EAEAE6]">
         {data.greeting.body.map((line, idx) =>
           line.trim() === "" ? (
             <div key={idx} className="h-2.5" aria-hidden="true" />
@@ -79,7 +79,7 @@ export const InviteSection: React.FC<InviteSectionProps> = ({ data }) => {
 
       {/* Parents & Couple Lineage */}
       <div className="mx-auto inline-grid gap-y-2.5 text-[15px]">
-        <div className="grid grid-cols-[1fr_54px_auto] items-center gap-x-2.5">
+        <div className="grid grid-cols-[1fr_54px_auto] items-center gap-x-2">
           <span className="text-right font-medium text-[#F7F7F5]">
             {data.groom.father.name} · {data.groom.mother.name}
           </span>
@@ -87,11 +87,11 @@ export const InviteSection: React.FC<InviteSectionProps> = ({ data }) => {
             의 {data.groom.relation}
           </span>
           <strong className="text-left font-semibold text-[#F7F7F5]">
-            {data.groom.name}
+            {data.groom.name.slice(-2)}
           </strong>
         </div>
 
-        <div className="grid grid-cols-[1fr_54px_auto] items-center gap-x-2.5">
+        <div className="grid grid-cols-[1fr_54px_auto] items-center gap-x-2">
           <span className="text-right font-medium text-[#F7F7F5]">
             {data.bride.father.name} · {data.bride.mother.name}
           </span>
@@ -99,7 +99,7 @@ export const InviteSection: React.FC<InviteSectionProps> = ({ data }) => {
             의 {data.bride.relation}
           </span>
           <strong className="text-left font-semibold text-[#F7F7F5]">
-            {data.bride.name}
+            {data.bride.name.slice(-2)}
           </strong>
         </div>
       </div>
